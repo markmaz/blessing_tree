@@ -367,3 +367,7 @@ Sponsor gift-list merge fields (including `gift.items_list`) group gifts by reci
 Campaign Studio sponsor audience and selected-sponsor sends resolve the same sponsor-specific gift merge fields as the sponsor drawer. Gift templates require sponsor recipients; manual/team sends without sponsor context are rejected before sending. Use the template builder Send Test for sample data.
 
 Staff gift search accepts `available_only=true` to filter OPEN, uncommitted, unreserved gifts with remaining quantity before limiting results. Sponsor drawer searches opt in; other staff gift searches retain their existing default.
+
+### AI email drafting
+
+`POST /api/v1/campaigns/{campaign_id}/communications/templates/ai-draft` requires `campaign.admin`. It accepts `prompt` (up to 4,000 characters), `audience`, `tone` (Friendly/Brief/Formal), and optional `current_content`; returns `subject`, ordered Heading/Text `blocks`, and `warnings`. Uses the existing enabled administrator LLM configuration. Campaign facts, milestones, the prompt, and supplied template text are sent to that configured provider; recipient records are not queried. Generation does not persist templates or send email. Unsupported blocks, HTML, malformed/unknown merge fields, and gift fields outside sponsor drafts are rejected. Disabled/unavailable AI returns 503; invalid output returns 502.

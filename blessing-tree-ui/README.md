@@ -149,3 +149,7 @@ The following older files are retained only as redirects to the current docs:
 - Gift searches inside sponsor records show only available gifts, including after a commitment refresh; the result count and empty message reflect the available results.
 
 - Gift Search supports sortable Gift, Recipient, Workflow, and Details headers; Sort by adds recipient name, age, gender, group, sponsor, quantity, cost, and label. All/Available/Unavailable filters operate on current search results, reset pagination, and apply to exports. Age sorting compares months and years correctly.
+
+### AI email template drafts
+
+Template editors can select **Draft with AI**, describe the message, and choose a tone. The dialog previews a subject and Heading/Text blocks before applying them. Replace updates the subject and all blocks; Add below preserves the current subject and existing blocks. Applying only changes the editor: Save Template remains required, and no email is sent. Review placeholders and sample merge-field values before saving.

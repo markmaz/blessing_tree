@@ -196,6 +196,7 @@ export function CampaignStudioCommunicationsSection({
           />
 
           <CampaignStudioTemplateWorkspace
+            key={selectedTemplateId ?? 'new-template'}
             draft={draft}
             audienceCatalog={audienceCatalog}
             audienceRecipientSummaries={audienceRecipientSummaries}

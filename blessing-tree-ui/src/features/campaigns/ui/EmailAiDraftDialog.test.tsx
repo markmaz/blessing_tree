@@ -1,0 +1,44 @@
+import { fireEvent, render, screen, waitFor, cleanup } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { EmailAiDraftDialog } from './EmailAiDraftDialog';
+import { generateEmailAiDraft } from '../api/emailAiDraftApi';
+import type { CommunicationTemplateDraft } from '../model/campaignCommunicationTemplateBuilder';
+vi.mock('../api/emailAiDraftApi', () => ({ generateEmailAiDraft: vi.fn() }));
+const draft: CommunicationTemplateDraft = { templateKey: 'thanks', name: 'Thanks', audience: 'SPONSOR', subjectTemplate: 'Original', bodyBlocks: [], isActive: true };
+const generated = { subject: 'Thank you', blocks: [{ id: 'new', type: 'text' as const, content: 'Your gifts: {{gift.items_list}}' }], warnings: ['Check the date'] };
+afterEach(() => { cleanup(); vi.resetAllMocks(); });
+describe('AI email draft review', () => {
+  it('previews before applying and supports appending without saving', async () => {
+    vi.mocked(generateEmailAiDraft).mockResolvedValue(generated);
+    const apply = vi.fn();
+    render(<EmailAiDraftDialog campaignId="campaign" draft={draft} onApply={apply} onClose={vi.fn()} />);
+    expect(screen.queryByText('Use This Draft')).toBeNull();
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Thank our sponsors' } });
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'Brief' } });
+    fireEvent.click(screen.getByText('Generate Draft'));
+    await screen.findByText('Use This Draft');
+    expect(generateEmailAiDraft).toHaveBeenCalledWith('campaign', 'Thank our sponsors', 'Brief', draft);
+    expect(apply).not.toHaveBeenCalled();
+    expect(screen.getByText('Check the date')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText(/Add below current/));
+    fireEvent.click(screen.getByText('Use This Draft'));
+    expect(apply).toHaveBeenCalledWith(generated, 'append');
+  });
+  it('shows failures and allows retry, replacement, and cancellation', async () => {
+    vi.mocked(generateEmailAiDraft).mockRejectedValueOnce(new Error('AI is unavailable')).mockResolvedValue(generated);
+    const apply = vi.fn(), close = vi.fn();
+    render(<EmailAiDraftDialog campaignId="c" draft={draft} onApply={apply} onClose={close} />);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Thanks' } });
+    fireEvent.click(screen.getByText('Generate Draft'));
+    await screen.findByText('AI is unavailable');
+    fireEvent.click(screen.getByText('Generate Draft'));
+    await screen.findByText('Use This Draft');
+    fireEvent.click(screen.getByText('Try Again'));
+    await waitFor(() => expect(generateEmailAiDraft).toHaveBeenCalledTimes(3));
+    await screen.findByText('Use This Draft');
+    fireEvent.click(screen.getByText('Use This Draft'));
+    expect(apply).toHaveBeenCalledWith(generated, 'replace');
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(close).toHaveBeenCalledOnce();
+  });
+});
