@@ -414,4 +414,8 @@ Recent commits pushed to `codex/report-exports`:
 
 ### AI email template drafting — local implementation
 
-Branch `codex/ai-email-template-drafts`: Draft with AI dialog, prompt/tone, subject and Heading/Text block preview, retry/cancel, replace/append to editor only. Existing admin LLM configuration; campaign.admin endpoint validates generated fields and block types. Versions UI 0.0.132/API 0.1.75. Merged in PR #38 and deployed. Live verification caught a missing JSON request header; follow-up adds the header and a real fetch-boundary regression test. UI 0.0.133/API 0.1.76. Live preview/apply verification is being repeated after deployment.
+Branch `codex/ai-email-template-drafts`: Draft with AI dialog, prompt/tone, subject and Heading/Text block preview, retry/cancel, replace/append to editor only. Existing admin LLM configuration; campaign.admin endpoint validates generated fields and block types. Versions UI 0.0.132/API 0.1.75. Merged in PR #38 and deployed. Live verification caught a missing JSON request header; follow-up adds the header and a real fetch-boundary regression test. UI 0.0.133/API 0.1.76. Live generation, preview, replace, append, cancel and unsaved-draft discard verified successfully. No emails sent or templates saved.
+
+### Sponsor Directory recipient details
+
+Merged feature branches cleaned locally and remotely. Branch `codex/sponsor-recipient-details` adds Details after Recipient in expanded sponsor gift tables and exports. Staff sponsored-item response now includes age/age unit/gender; public payload remains unchanged. UI 0.0.134/API 0.1.77. Implementation pending merge/deployment.

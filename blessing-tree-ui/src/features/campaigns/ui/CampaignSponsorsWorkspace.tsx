@@ -23,6 +23,7 @@ import {
 } from '@/features/campaigns/model/campaignPermissions';
 import {
   compareSponsorFollowUpQueue,
+  formatSponsorRecipientDetails,
   formatShortDate,
   needsSponsorFollowUp,
   summarizeSponsorFollowUpQueue,
@@ -457,6 +458,7 @@ function buildSponsorDirectoryExport(
         name: 'Sponsors',
         columns: [
           { key: 'recipient', label: 'Recipient', pdfWidthWeight: 1.45 },
+          { key: 'details', label: 'Details', pdfWidthWeight: 0.95 },
           { key: 'recipientId', label: 'ID', pdfWidthWeight: 0.75 },
           { key: 'gift', label: 'Gift', pdfWidthWeight: 2 },
           { key: 'size', label: 'Size', pdfWidthWeight: 0.85 },
@@ -496,6 +498,7 @@ function buildSponsorDirectoryRows(sponsors: CampaignSponsor[]) {
         ...sponsor.sponsoredItems.map((item) => ({
           recipient: item.recipient?.displayLabel ?? 'Unknown recipient',
           recipientId: item.recipient?.programRecipientId ?? '',
+          details: formatSponsorRecipientDetails(item.recipient),
           gift: formatSponsorGiftName(item),
           size: item.gift?.size ?? '',
           qty: item.qtyCommitted,

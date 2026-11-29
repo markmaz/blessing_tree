@@ -2,6 +2,7 @@ import { Fragment, useMemo, useState } from 'react';
 import type { CampaignSponsor } from '@/features/campaigns/model/campaignSponsorWorkspaceTypes';
 import {
   formatPhoneNumber,
+  formatSponsorRecipientDetails,
   formatShortDate,
   getMostRecentSponsorInteraction,
   summarizeSponsorInteraction,
@@ -264,6 +265,7 @@ export function CampaignSponsorTable({
                             <thead>
                               <tr>
                                 <th scope="col">Recipient</th>
+                                <th scope="col">Details</th>
                                 <th scope="col">Gift</th>
                                 <th scope="col">Size</th>
                                 <th scope="col">Qty</th>
@@ -282,6 +284,7 @@ export function CampaignSponsorTable({
                                       </span>
                                     </div>
                                   </td>
+                                  <td>{formatSponsorRecipientDetails(item.recipient)}</td>
                                   <td>
                                     <div className="campaign-sponsor-table__primary">
                                       <span>{item.gift?.description ?? 'Unknown gift'}</span>
