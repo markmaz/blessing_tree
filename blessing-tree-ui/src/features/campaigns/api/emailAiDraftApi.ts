@@ -9,7 +9,7 @@ export interface EmailAiDraft {
 
 export function generateEmailAiDraft(campaignId: string, prompt: string, tone: string, draft: CommunicationTemplateDraft): Promise<EmailAiDraft> {
   return apiFetchJson(`/api/v1/campaigns/${campaignId}/communications/templates/ai-draft`, {
-    method: 'POST', body: JSON.stringify({ prompt, tone, audience: draft.audience,
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, tone, audience: draft.audience,
       current_content: { subject: draft.subjectTemplate, blocks: draft.bodyBlocks.filter(b => b.type !== 'image') } }),
   });
 }
