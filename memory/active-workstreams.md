@@ -419,3 +419,7 @@ Branch `codex/ai-email-template-drafts`: Draft with AI dialog, prompt/tone, subj
 ### Sponsor Directory recipient details
 
 Merged feature branches cleaned locally and remotely. Branch `codex/sponsor-recipient-details` adds Details after Recipient in expanded sponsor gift tables and exports. Staff sponsored-item response now includes age/age unit/gender; public payload remains unchanged. UI 0.0.134/API 0.1.77. Implementation pending merge/deployment.
+
+### Gift Search availability before result limit
+
+Live mismatch reproduced: Available showed 1 of the first 100 fetched gifts while Gift Status counted 21 campaign-wide needs. Branch `codex/gift-search-availability-before-limit` sends availability to the API and applies available/unavailable filtering before the server result limit. Existing sponsor available_only behavior remains supported. UI 0.0.135/API 0.1.78. Local fix pending merge/deployment.

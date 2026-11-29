@@ -121,5 +121,9 @@ describe('gift search availability option', () => {
     expect(fetchMock.mock.calls[0][0]).toContain('q=coat&available_only=true');
     await searchCampaignGifts('campaign-1', 'coat');
     expect(fetchMock.mock.calls[1][0]).not.toContain('available_only');
+    await searchCampaignGifts('campaign-1', '', { availability: 'available' });
+    expect(fetchMock.mock.calls[2][0]).toContain('availability=available');
+    await searchCampaignGifts('campaign-1', '', { availability: 'unavailable' });
+    expect(fetchMock.mock.calls[3][0]).toContain('availability=unavailable');
   });
 });

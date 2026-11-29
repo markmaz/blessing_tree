@@ -155,3 +155,5 @@ The following older files are retained only as redirects to the current docs:
 Template editors can select **Draft with AI**, describe the message, and choose a tone. The dialog previews a subject and Heading/Text blocks before applying them. Replace updates the subject and all blocks; Add below preserves the current subject and existing blocks. Applying only changes the editor: Save Template remains required, and no email is sent. Review placeholders and sample merge-field values before saving.
 
 Sponsor Directory expanded gift tables and exports include recipient Details (age, then gender). Missing values are omitted; months retain their unit.
+
+Gift Search availability buttons request matching gifts from the server before its result limit, rather than filtering only a previously fetched subset. Results still respect the search query and server cap.
