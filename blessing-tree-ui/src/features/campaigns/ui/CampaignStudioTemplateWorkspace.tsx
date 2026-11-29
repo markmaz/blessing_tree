@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { EmailAiDraftDialog } from './EmailAiDraftDialog';
 import type {
   CommunicationTemplateDraft,
   CommunicationTemplateFocusTarget,
@@ -50,6 +52,8 @@ export function CampaignStudioTemplateWorkspace({
   onInsertMergeField,
   onFocusTarget,
 }: CampaignStudioTemplateWorkspaceProps) {
+  const { campaignId } = useParams();
+  const [isAiOpen, setIsAiOpen] = useState(false);
   const [isMergeDrawerOpen, setIsMergeDrawerOpen] = useState(false);
   const [testEmail, setTestEmail] = useState('');
   const [isSendingTest, setIsSendingTest] = useState(false);
@@ -88,6 +92,9 @@ export function CampaignStudioTemplateWorkspace({
           </div>
         </div>
         <div className="campaign-template-workspace__header-actions">
+          {canEdit && <button type="button" className="btn btn-outline-secondary btn-sm" disabled={isSaving || !campaignId} onClick={() => setIsAiOpen(true)}>
+            <i className="bi bi-stars me-1" aria-hidden="true" />Draft with AI
+          </button>}
           {isExisting && onSendTestEmail ? (
             <label className="campaign-template-workspace__test-email">
               <span className="visually-hidden">Test email address</span>
@@ -125,6 +132,15 @@ export function CampaignStudioTemplateWorkspace({
         </div>
       </div>
 
+      {isAiOpen && campaignId && <EmailAiDraftDialog campaignId={campaignId} draft={draft} onClose={() => setIsAiOpen(false)}
+        onApply={(generated, mode) => {
+          onChangeDraft(current => ({ ...current,
+            subjectTemplate: mode === 'replace' ? generated.subject : current.subjectTemplate,
+            bodyBlocks: mode === 'replace' ? generated.blocks : [...current.bodyBlocks, ...generated.blocks],
+          }));
+          setIsAiOpen(false);
+          onChangeTab('content');
+        }} />}
       <div className="campaign-template-workspace__tabs" role="tablist" aria-label="Template builder tabs">
         <button
           type="button"

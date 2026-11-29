@@ -411,3 +411,7 @@ Recent commits pushed to `codex/report-exports`:
   sort-model check (4 tests) after adding displayed-gender ordering coverage.
   Production build passed; lint has no errors and the existing GiftPoolPage warning.
   Changes remain local, pending merge/deployment with the sponsor search update.
+
+### AI email template drafting — local implementation
+
+Branch `codex/ai-email-template-drafts`: Draft with AI dialog, prompt/tone, subject and Heading/Text block preview, retry/cancel, replace/append to editor only. Existing admin LLM configuration; campaign.admin endpoint validates generated fields and block types. Versions UI 0.0.132/API 0.1.75. No live deployment requested for this change.

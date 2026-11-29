@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 
 from flask import g, request
+from app.exceptions.service_error import ServiceError
 from flask_restx import Resource
 
 from app.db import SessionLocal
@@ -24,6 +25,7 @@ from app.features.campaigns.studio_serializers import (
     serialize_studio_payload,
     serialize_team_snapshot,
 )
+from app.features.campaigns.email_ai_draft_service import EmailAiDraftService
 from app.features.campaigns.ai_draft_service import CampaignStudioAiDraftService
 from app.features.campaigns.calendar_intelligence_service import CampaignCalendarIntelligenceService
 from app.features.campaigns.communication_send_service import CampaignCommunicationSendService
@@ -717,3 +719,14 @@ def _milestone_summary(milestones) -> list[dict[str, object]]:
 def _content_marker(value: object) -> str:
     digest = hashlib.sha256(str(value).encode("utf-8")).hexdigest()[:12]
     return f"content:{digest}"
+
+
+@campaign_ns.route("/<string:campaign_id>/communications/templates/ai-draft")
+class CommunicationTemplateAiDraftResource(Resource):
+    @require_campaign_capability("campaign.admin")
+    def post(self, campaign_id: str):
+        payload = request.get_json(silent=True)
+        if not isinstance(payload, dict):
+            raise ServiceError("A draft request is required.", status_code=400)
+        with SessionLocal() as db:
+            return EmailAiDraftService().generate(db, campaign_id, payload)
