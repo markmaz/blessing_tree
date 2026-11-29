@@ -25,6 +25,9 @@ interface SponsoredItemResponse {
     id: string;
     display_label: string;
     program_recipient_id: string | null;
+    age?: number | null;
+    age_unit?: 'YEARS' | 'MONTHS' | null;
+    gender?: string | null;
   } | null;
   gift: {
     description: string;
@@ -501,6 +504,9 @@ function mapSponsor(response: SponsorResponse): CampaignSponsor {
             id: item.recipient.id,
             displayLabel: item.recipient.display_label,
             programRecipientId: item.recipient.program_recipient_id,
+            age: item.recipient.age ?? null,
+            ageUnit: item.recipient.age_unit ?? null,
+            gender: item.recipient.gender ?? null,
           }
         : null,
       gift: item.gift

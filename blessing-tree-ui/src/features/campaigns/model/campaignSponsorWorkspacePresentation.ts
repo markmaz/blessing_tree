@@ -1,5 +1,6 @@
 import type {
   CampaignSponsor,
+  CampaignSponsoredGift,
   CampaignSponsorInteraction,
   SponsorInteractionOrigin,
   SponsorPreferredContact,
@@ -7,7 +8,7 @@ import type {
   SponsorshipInterestStatus,
   SponsorshipStatus,
 } from '@/features/campaigns/model/campaignSponsorWorkspaceTypes';
-import { formatCurrencyFromCents, formatPhoneNumber, formatShortDate } from '@/features/campaigns/model/campaignPeopleWorkspacePresentation';
+import { formatRecipientDirectoryDetails, formatCurrencyFromCents, formatPhoneNumber, formatShortDate } from '@/features/campaigns/model/campaignPeopleWorkspacePresentation';
 
 export { formatPhoneNumber, formatShortDate, formatCurrencyFromCents };
 
@@ -171,4 +172,14 @@ function dateSortValue(value: string | null) {
   }
   const parsed = new Date(value).getTime();
   return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+export function formatSponsorRecipientDetails(recipient: CampaignSponsoredGift['recipient']): string {
+  if (!recipient) return 'No extra details';
+  return formatRecipientDirectoryDetails({
+    age: recipient.age ?? null,
+    ageUnit: recipient.ageUnit ?? null,
+    gender: recipient.gender ?? null,
+    facilityRoom: null,
+  });
 }

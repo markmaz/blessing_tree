@@ -28,6 +28,9 @@ export interface CampaignSponsoredGift {
     id: string;
     displayLabel: string;
     programRecipientId: string | null;
+    age?: number | null;
+    ageUnit?: 'YEARS' | 'MONTHS' | null;
+    gender?: string | null;
   } | null;
   gift: {
     description: string;

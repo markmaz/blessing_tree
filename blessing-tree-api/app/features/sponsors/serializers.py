@@ -28,6 +28,9 @@ def serialize_sponsorship_item(item: SponsorshipItem) -> dict[str, Any]:
                 "id": str(recipient.id),
                 "display_label": recipient.display_label,
                 "program_recipient_id": recipient.program_recipient_id,
+                "age": recipient.age,
+                "age_unit": recipient.age_unit,
+                "gender": recipient.gender,
             }
             if recipient is not None
             else None
@@ -54,6 +57,8 @@ def serialize_public_sponsorship_item(item: SponsorshipItem) -> dict[str, Any]:
     recipient = wishlist.recipient if wishlist is not None else None
     if recipient is not None and payload["recipient"] is not None:
         payload["recipient"]["display_label"] = external_recipient_label(recipient)
+        for field in ("age", "age_unit", "gender"):
+            payload["recipient"].pop(field, None)
     return payload
 
 
