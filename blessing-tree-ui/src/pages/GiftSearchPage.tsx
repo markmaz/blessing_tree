@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { commitCampaignGift, releaseCampaignGift, searchCampaignGifts } from '@/features/gifts/api/giftSearchApi';
 import type { GiftSearchItem, GiftSearchResult } from '@/features/gifts/model/giftSearchTypes';
@@ -38,6 +38,7 @@ export function GiftSearchPage() {
   const [page, setPage] = useState(1);
   const [sortKey, setSortKey] = useState<GiftSearchSortKey>('recipientId');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+  const searchRequestId = useRef(0);
   const [availability, setAvailability] = useState<GiftAvailabilityFilter>('all');
   const [pageSize, setPageSize] = useState(25);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
@@ -81,20 +82,22 @@ export function GiftSearchPage() {
     [campaign?.name, result, sortedItems]
   );
 
-  async function runSearch(nextQuery = query) {
+  async function runSearch(nextQuery = query, nextAvailability = availability) {
     if (!campaignId) {
       return;
     }
+    const requestId = ++searchRequestId.current;
     setIsLoading(true);
     setError(null);
     try {
-      const response = await searchCampaignGifts(campaignId, nextQuery);
+      const response = await searchCampaignGifts(campaignId, nextQuery, { availability: nextAvailability });
+      if (requestId !== searchRequestId.current) return;
       setResult(response);
       setPage(1);
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : 'Unable to search gifts.');
+      if (requestId === searchRequestId.current) setError(loadError instanceof Error ? loadError.message : 'Unable to search gifts.');
     } finally {
-      setIsLoading(false);
+      if (requestId === searchRequestId.current) setIsLoading(false);
     }
   }
 
@@ -251,7 +254,7 @@ export function GiftSearchPage() {
             <div className="btn-group" role="group" aria-label="Gift availability">
               {(['all', 'available', 'unavailable'] as const).map((value) => (
                 <button key={value} type="button" className={`btn btn-sm ${availability === value ? 'btn-secondary' : 'btn-outline-secondary'}`}
-                  aria-pressed={availability === value} onClick={() => { setAvailability(value); setPage(1); }}>
+                  aria-pressed={availability === value} disabled={isLoading} onClick={() => { setAvailability(value); setPage(1); void runSearch(result?.parsedFilters.query ?? '', value); }}>
                   <i className={`bi ${value === 'all' ? 'bi-list' : value === 'available' ? 'bi-check-circle' : 'bi-dash-circle'} me-1`} aria-hidden="true" />
                   {value.charAt(0).toUpperCase() + value.slice(1)}
                 </button>

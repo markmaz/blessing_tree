@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from typing import Protocol
 
-from sqlalchemy import case, func, or_, select
+from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.exceptions.service_error import ServiceError
@@ -56,8 +56,11 @@ class GiftSearchService:
         filters: dict[str, object] | None = None,
         limit: int = 100,
         available_only: bool = False,
+        availability: str = "all",
     ) -> tuple[GiftSearchFilters, list[WishlistItem]]:
         self.campaigns.get_campaign(db, campaign_id)
+        if availability not in {"all", "available", "unavailable"}:
+            raise ServiceError("Invalid gift availability filter", status_code=400)
         parsed = self._merge_filters(parse_gift_search_text(query), filters or {})
         results = self._query_gifts(
             db,
@@ -66,6 +69,7 @@ class GiftSearchService:
             public=False,
             limit=limit,
             available_only=available_only,
+            availability=availability,
         )
         return parsed, results
 
@@ -98,6 +102,7 @@ class GiftSearchService:
         public: bool,
         limit: int,
         available_only: bool = False,
+        availability: str = "all",
     ) -> list[WishlistItem]:
         query = (
             db.query(WishlistItem)
@@ -135,7 +140,7 @@ class GiftSearchService:
                 GiftReservation.id.is_(None),
             )
 
-        if available_only:
+        if available_only or availability != "all":
             fulfilled_quantity = (
                 select(func.coalesce(func.sum(Fulfillment.quantity_fulfilled), 0))
                 .where(Fulfillment.wishlist_item_id == WishlistItem.id)
@@ -143,13 +148,14 @@ class GiftSearchService:
                 .scalar_subquery()
             )
             requested_quantity = func.coalesce(func.nullif(WishlistItem.qty_requested, 0), 1)
-            query = query.filter(
+            available = and_(
                 WishlistItem.status == "OPEN",
                 SponsorshipItem.id.is_(None),
                 GiftReservation.id.is_(None),
                 func.coalesce(WishlistItem.qty_fulfilled, 0) < requested_quantity,
                 fulfilled_quantity < requested_quantity,
             )
+            query = query.filter(available if available_only or availability == "available" else ~available)
 
         if parsed.age_min is not None:
             query = query.filter(or_(Recipient.age.is_(None), Recipient.age >= parsed.age_min))

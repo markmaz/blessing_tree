@@ -1509,3 +1509,41 @@ def test_staff_available_only_search_filters_before_limit_and_preserves_default_
     assert payload['items'][0]['is_available'] is True
     default = client.get(url, headers=headers).get_json()
     assert len(default['items']) == 3
+
+
+def test_staff_availability_filter_finds_open_gifts_beyond_first_hundred(app, monkeypatch):
+    install_auth(monkeypatch)
+    session = campaign_api_module.SessionLocal()
+    manager = seed_user(session, name='Availability Manager')
+    campaign = seed_campaign(session, name='Availability regression')
+    assign_role(session, manager, campaign, 'CAMPAIGN_MANAGER')
+    ids = _seed_gifts(session, campaign.id)
+    coat = session.get(WishlistItem, ids['coat_id'])
+    coat.qty_fulfilled = 1
+    for existing in session.query(WishlistItem).filter(WishlistItem.wishlist_id == coat.wishlist_id):
+        existing.priority = 'MEDIUM'
+        existing.created_at = datetime(2026, 1, 1)
+    expected = {str(ids['art_kit_id'])}
+    for index in range(120):
+        item = WishlistItem(id=uuid.uuid4(), wishlist_id=coat.wishlist_id,
+                            description=f'Regression gift {index}', item_type='GIFT', label_code=f'availability-regression-{index}',
+                            status='COMMITTED' if index < 100 else 'OPEN',
+                            priority='MEDIUM', qty_requested=1,
+                            created_at=datetime(2020 if index < 100 else 2026, 1, 1))
+        session.add(item)
+        if index >= 100:
+            expected.add(str(item.id))
+    session.commit()
+    url = f'/api/v1/campaigns/{campaign.id}/gifts/search'
+    headers = auth_header(str(manager.id), 'ADMIN')
+    client = app.test_client()
+    initial = client.get(url, headers=headers).get_json()
+    assert initial['count'] == 100
+    assert not any(item['is_available'] for item in initial['items'])
+    available = client.get(url+'?availability=available', headers=headers).get_json()
+    assert available['count'] == 21
+    assert {item['wishlist_item_id'] for item in available['items']} == expected
+    unavailable = client.get(url+'?availability=unavailable', headers=headers).get_json()
+    assert unavailable['count'] == 100
+    assert not any(item['is_available'] for item in unavailable['items'])
+    assert client.get(url+'?availability=invalid', headers=headers).status_code == 400
