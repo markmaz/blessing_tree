@@ -2,6 +2,7 @@ import { jsPDF } from 'jspdf';
 import QRCode from 'qrcode';
 import type { GiftTagTemplate } from '@/features/gifts/model/giftTagTemplateTypes';
 import type { GiftLabelPayload, GiftLabelPrintItem, GiftLabelPrintJob } from '@/features/gifts/model/giftSearchTypes';
+import { getLabelSheetPosition, giftTagLabelSheet } from '@/features/gifts/model/giftTagSheet';
 
 interface TagDesign {
   width: number;
@@ -51,8 +52,25 @@ const pageWidth = 8.5;
 const pageHeight = 11;
 const pageMargin = 0.25;
 
-export async function exportGiftTagPrintJobPdf(job: GiftLabelPrintJob, template: GiftTagTemplate): Promise<void> {
+export type GiftTagPdfOptions = { stock: 'plain' } | { stock: 'ol996'; startLabel: number };
+
+export function supportsGiftTagLabelSheet(template: GiftTagTemplate): boolean {
+  const { width, height } = extractDesign(template);
+  return width === giftTagLabelSheet.width && height === giftTagLabelSheet.height;
+}
+
+export async function exportGiftTagPrintJobPdf(
+  job: GiftLabelPrintJob,
+  template: GiftTagTemplate,
+  options: GiftTagPdfOptions = { stock: 'plain' },
+): Promise<void> {
   const design = extractDesign(template);
+  if (!design.elements.some((element) => element.type === 'qr')) {
+    throw new Error('The gift tag design has no QR code. Ask a campaign manager to review it in Gift Tag Builder.');
+  }
+  if (options.stock === 'ol996' && !supportsGiftTagLabelSheet(template)) {
+    throw new Error('OL996 label sheets require a 3 x 2 inch gift tag design.');
+  }
   const pdf = new jsPDF({ orientation: 'portrait', unit: 'in', format: 'letter' });
   const imageCache = new Map<string, string>();
   const labels = expandPrintItems(job.items);
@@ -62,7 +80,23 @@ export async function exportGiftTagPrintJobPdf(job: GiftLabelPrintJob, template:
   const gapX = columns > 1 ? (pageWidth - pageMargin * 2 - columns * design.width) / (columns - 1) : 0;
   const gapY = rows > 1 ? (pageHeight - pageMargin * 2 - rows * design.height) / (rows - 1) : 0;
 
+  let currentPage = 0;
   for (let index = 0; index < labels.length; index += 1) {
+    if (options.stock === 'ol996') {
+      const { page, x, y } = getLabelSheetPosition(index, options.startLabel);
+      if (page !== currentPage) {
+        pdf.addPage();
+        currentPage = page;
+      }
+      // Keep custom artwork inside the die cut, away from neighboring labels.
+      pdf.saveGraphicsState();
+      pdf.rect(x, y, design.width, design.height, null);
+      pdf.clip();
+      pdf.discardPath();
+      await renderTag(pdf, design, labels[index], x, y, false, imageCache, false);
+      pdf.restoreGraphicsState();
+      continue;
+    }
     if (index > 0 && index % tagsPerPage === 0) {
       pdf.addPage();
     }
@@ -88,10 +122,13 @@ async function renderTag(
   originX: number,
   originY: number,
   includeCutLines: boolean,
-  imageCache: Map<string, string>
+  imageCache: Map<string, string>,
+  fillBackground = true,
 ) {
-  pdf.setFillColor('#fffdf9');
-  pdf.rect(originX, originY, design.width, design.height, 'F');
+  if (fillBackground) {
+    pdf.setFillColor('#fffdf9');
+    pdf.rect(originX, originY, design.width, design.height, 'F');
+  }
   if (includeCutLines) {
     pdf.setDrawColor('#d4af37');
     pdf.setLineWidth(0.01);

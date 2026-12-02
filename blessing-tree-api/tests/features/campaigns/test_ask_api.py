@@ -74,6 +74,34 @@ def test_ask_knowledge_documents_include_documented_fields() -> None:
     assert "Use plain language" in campaign_purpose.content
 
 
+def test_ask_explains_reusing_label_sheets(app: Flask, monkeypatch: pytest.MonkeyPatch) -> None:
+    install_auth(monkeypatch)
+    session = campaign_api_module.SessionLocal()
+    manager = seed_user(session, name="Manager User")
+    campaign = seed_campaign(session)
+    assign_role(session, manager, campaign, "CAMPAIGN_MANAGER")
+    manager_id, campaign_id = str(manager.id), str(campaign.id)
+    session.commit()
+    session.close()
+
+    response = app.test_client().post(
+        f"/api/v1/campaigns/{campaign_id}/ask",
+        json={"prompt": "How can I print gift tags on a partially used label sheet?"},
+        headers=auth_header(manager_id, "VOLUNTEER"),
+    )
+
+    assert response.status_code == 200
+    payload = response.get_json()
+    assert "OnlineLabels OL996" in payload["answer"]
+    assert any("first unused label" in step for step in payload["steps"])
+    assert any("Actual size (100%)" in step for step in payload["steps"])
+    assert any(action["label"] == "Open Gift Operations" for action in payload["actions"])
+
+    documents = {doc.key: doc for doc in build_ask_knowledge_documents()}
+    assert "OL996" in documents["field_reference_paper_type"].content
+    assert "Later sheets start at label 1" in documents["field_reference_start_on_label"].content
+
+
 def test_ask_vector_retriever_is_disabled_by_default() -> None:
     retriever = AskVectorKnowledgeRetriever(
         config=AskVectorConfig(

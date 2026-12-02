@@ -14,7 +14,6 @@ import {
   updateGiftScanAction,
   updateCampaignGiftOperation,
 } from '@/features/gifts/api/giftSearchApi';
-import { getGiftTagTemplate } from '@/features/gifts/api/giftTagTemplateApi';
 import type {
   GiftWorkflowReport,
   GiftWorkflowReportGift,
@@ -33,8 +32,7 @@ import {
   canUseGiftSearch,
   canWrapGifts,
 } from '@/features/campaigns/model/campaignPermissions';
-import { GiftTagPreview } from '@/features/gifts/ui/GiftTagPreview';
-import { exportGiftTagPrintJobPdf } from '@/features/gifts/ui/giftTagPdf';
+import { GiftTagPrintQueue } from '@/features/gifts/ui/GiftTagPrintQueue';
 import { ReportExportActions } from '@/features/reports/ui/ReportExportActions';
 import { DrawerActions } from '@/shared/ui/DrawerActions';
 import { DrawerSection } from '@/shared/ui/DrawerSection';
@@ -86,7 +84,6 @@ export function GiftWorkflowReportPage() {
   const [actionNotes, setActionNotes] = useState('');
   const [printJob, setPrintJob] = useState<GiftLabelPrintJob | null>(null);
   const [blankTagQuantity, setBlankTagQuantity] = useState(10);
-  const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isAutoRefreshing, setIsAutoRefreshing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -428,22 +425,6 @@ export function GiftWorkflowReportPage() {
     }
   }
 
-  async function handleExportPrintJobPdf() {
-    if (!campaignId || !printJob) {
-      return;
-    }
-    setIsExportingPdf(true);
-    setError(null);
-    try {
-      const template = await getGiftTagTemplate(campaignId);
-      await exportGiftTagPrintJobPdf(printJob, template);
-    } catch (exportError) {
-      setError(exportError instanceof Error ? exportError.message : 'Unable to export gift tag PDF.');
-    } finally {
-      setIsExportingPdf(false);
-    }
-  }
-
   return (
     <div className="campaign-studio-page gift-workflow-page gift-workflow-report">
       <WorkspacePageHeader
@@ -703,36 +684,9 @@ export function GiftWorkflowReportPage() {
         ) : null}
       </CampaignStudioDrawer>
 
-      <CampaignStudioDrawer
-        isOpen={printJob !== null}
-        title="Gift Tag Print Queue"
-        description={printJob ? `${printJob.items.length} tag${printJob.items.length === 1 ? '' : 's'} ready` : undefined}
-        onClose={() => setPrintJob(null)}
-        width="xwide"
-      >
-        {printJob ? (
-          <div className="campaign-team-drawer__stack">
-            <DrawerSection
-              title="Print Job"
-              description="Export a letter-size PDF for the current tag batch."
-              actions={
-                <button type="button" className="btn btn-secondary btn-sm" disabled={isExportingPdf} onClick={() => void handleExportPrintJobPdf()}>
-                  <i className="bi bi-printer me-2" aria-hidden="true" />
-                  {isExportingPdf ? 'Exporting...' : 'Export PDF'}
-                </button>
-              }
-            >
-              <div className="row g-3">
-                {printJob.items.map((item) => (
-                  <div key={item.id} className="col-12 col-md-6 col-xl-4">
-                    <GiftTagPreview item={item} />
-                  </div>
-                ))}
-              </div>
-            </DrawerSection>
-          </div>
-        ) : null}
-      </CampaignStudioDrawer>
+      {printJob && campaignId ? (
+        <GiftTagPrintQueue key={printJob.id} campaignId={campaignId} job={printJob} onClose={() => setPrintJob(null)} />
+      ) : null}
     </div>
   );
 }

@@ -8,6 +8,29 @@ from app.features.ask.schemas import KnowledgeArticle
 
 GUIDE_DOWNLOAD_ROUTE = "/blessing-tree-user-guide.pdf"
 
+GIFT_TAG_PRINTING_PHRASES = (
+    "print gift tag", "print gift tags", "bulk print gift tags", "print visible tags",
+    "print blank tags", "print manual tags", "print qr code tags", "label sheet", "label paper",
+    "partially used sheet", "partially used label sheet", "start on label", "ol996",
+)
+GIFT_TAG_PRINTING_SUMMARY = (
+    "Print individual or bulk gift tags from Gifts > Operations. The Gift Tag Print Queue exports a US Letter PDF. "
+    "Choose Plain paper for cut-out tags, or OnlineLabels OL996 for pre-cut 3 x 2 inch labels (10 per sheet). "
+    "OL996 requires the campaign's 3 x 2 inch tag design. Other sheets with the same label size may not line up."
+)
+GIFT_TAG_PRINTING_STEPS = (
+    "Select the correct campaign, then open Gifts > Operations.",
+    "For a batch, set Search Gifts and Status, click Apply, and verify the visible gift count. Click Print Visible Tags. "
+    "For one gift, open its row and click Print Tag. For blank tags, enter the number next to Blank and click Print.",
+    "In Gift Tag Print Queue, choose Paper type. Choose OnlineLabels OL996 only if that is the stock you are using.",
+    "Under Start on label, click the first unused label. Count left to right, starting at the top: 1 and 2 in the first row, "
+    "3 and 4 in the second row, and so on. For example, choose 5 if the top two rows are used. Earlier positions on the "
+    "first sheet stay blank; later sheets start at 1. Use a fresh sheet if there are gaps after your starting label.",
+    "Click Export PDF. In your PDF viewer, print on US Letter in Portrait at Actual size (100%), not Fit to page.",
+    "Before using labels, test on scrap paper and hold it against the sheet to check alignment. Only re-feed partly used "
+    "sheets if your printer and label instructions allow it. Keep the PDF so you can reprint only the page you need.",
+)
+
 KNOWLEDGE_ARTICLES: tuple[KnowledgeArticle, ...] = (
     KnowledgeArticle(
         key="guide_campaigns",
@@ -477,7 +500,7 @@ KNOWLEDGE_ARTICLES: tuple[KnowledgeArticle, ...] = (
             "request tracked or blank tags. Merge fields include recipient label, recipient ID, family or group name, "
             "family ID, age, gender, campaign purpose, gift tag message, and optional gift description."
         ),
-        phrases=("gift tag builder", "design gift tag", "print gift tags", "blank tags", "manual tags", "qr code tags"),
+        phrases=("gift tag builder", "design gift tag", "edit gift tag", "gift tag template"),
         steps=(
             "Open Gifts, then Gift Tag Builder.",
             "Edit text, merge fields, QR placement, and uploaded images.",
@@ -486,6 +509,16 @@ KNOWLEDGE_ARTICLES: tuple[KnowledgeArticle, ...] = (
         ),
         route_name="campaign_gifts_tag_builder",
         required_capability="campaign.admin",
+    ),
+    KnowledgeArticle(
+        key="guide_print_gift_tags",
+        title="Print Gift Tags and Reuse Label Sheets",
+        section="User Guide > Gifts > Print Gift Tags",
+        content=GIFT_TAG_PRINTING_SUMMARY,
+        phrases=GIFT_TAG_PRINTING_PHRASES,
+        steps=GIFT_TAG_PRINTING_STEPS,
+        route_name="campaign_gifts_operations",
+        required_capability="campaign.gifts.check_in",
     ),
     KnowledgeArticle(
         key="guide_ask",

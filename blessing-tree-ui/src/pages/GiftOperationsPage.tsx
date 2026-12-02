@@ -10,7 +10,6 @@ import {
   updateGiftReminderRule,
   updateCampaignGiftOperation,
 } from '@/features/gifts/api/giftSearchApi';
-import { getGiftTagTemplate } from '@/features/gifts/api/giftTagTemplateApi';
 import type {
   GiftLabelPrintJob,
   GiftOperationsAction,
@@ -33,8 +32,7 @@ import { DrawerActions } from '@/shared/ui/DrawerActions';
 import { DrawerSection } from '@/shared/ui/DrawerSection';
 import { WorkspacePageHeader } from '@/shared/ui/WorkspacePageHeader';
 import { WorkspaceSectionHeader } from '@/shared/ui/WorkspaceSectionHeader';
-import { GiftTagPreview } from '@/features/gifts/ui/GiftTagPreview';
-import { exportGiftTagPrintJobPdf } from '@/features/gifts/ui/giftTagPdf';
+import { GiftTagPrintQueue } from '@/features/gifts/ui/GiftTagPrintQueue';
 import '@/features/campaigns/ui/campaignStudioTeam.css';
 import '@/features/gifts/ui/giftWorkflow.css';
 
@@ -81,7 +79,6 @@ export function GiftOperationsPage() {
   const [error, setError] = useState<string | null>(null);
   const [printJob, setPrintJob] = useState<GiftLabelPrintJob | null>(null);
   const [blankTagQuantity, setBlankTagQuantity] = useState(10);
-  const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [remindersOpen, setRemindersOpen] = useState(false);
   const [reminderResult, setReminderResult] = useState<GiftReminderRulesResult | null>(null);
   const [reminderForm, setReminderForm] = useState(DEFAULT_REMINDER_FORM);
@@ -233,22 +230,6 @@ export function GiftOperationsPage() {
       setError(printError instanceof Error ? printError.message : 'Unable to create blank gift tags.');
     } finally {
       setIsSaving(false);
-    }
-  }
-
-  async function handleExportPrintJobPdf() {
-    if (!campaignId || !printJob) {
-      return;
-    }
-    setIsExportingPdf(true);
-    setError(null);
-    try {
-      const template = await getGiftTagTemplate(campaignId);
-      await exportGiftTagPrintJobPdf(printJob, template);
-    } catch (exportError) {
-      setError(exportError instanceof Error ? exportError.message : 'Unable to export gift tag PDF.');
-    } finally {
-      setIsExportingPdf(false);
     }
   }
 
@@ -560,36 +541,9 @@ export function GiftOperationsPage() {
         ) : null}
       </CampaignStudioDrawer>
 
-      <CampaignStudioDrawer
-        isOpen={printJob !== null}
-        title="Gift Tag Print Queue"
-        description={printJob ? `${printJob.items.length} tag${printJob.items.length === 1 ? '' : 's'} ready` : undefined}
-        onClose={() => setPrintJob(null)}
-        width="xwide"
-      >
-        {printJob ? (
-          <div className="campaign-team-drawer__stack">
-            <DrawerSection
-              title="Print Job"
-              description="Export a letter-size PDF for the current tag batch."
-              actions={
-                <button type="button" className="btn btn-secondary btn-sm" disabled={isExportingPdf} onClick={() => void handleExportPrintJobPdf()}>
-                  <i className="bi bi-printer me-2" aria-hidden="true" />
-                  {isExportingPdf ? 'Exporting...' : 'Export PDF'}
-                </button>
-              }
-            >
-              <div className="row g-3">
-                {printJob.items.map((item) => (
-                  <div key={item.id} className="col-12 col-md-6 col-xl-4">
-                    <GiftTagPreview item={item} />
-                  </div>
-                ))}
-              </div>
-            </DrawerSection>
-          </div>
-        ) : null}
-      </CampaignStudioDrawer>
+      {printJob && campaignId ? (
+        <GiftTagPrintQueue key={printJob.id} campaignId={campaignId} job={printJob} onClose={() => setPrintJob(null)} />
+      ) : null}
 
       <CampaignStudioDrawer
         isOpen={remindersOpen}

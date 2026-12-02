@@ -1066,7 +1066,19 @@ FIELD_REFERENCES: tuple[FieldReference, ...] = (
         section='Gift Workflow and Gift Status Fields',
         field='Gift Tag Print Queue',
         what_it_does='Selected gifts queued for tag printing.',
-        suggestion='Use for batch printing before wrapping or distribution.',
+        suggestion='Check the count, choose Paper type, then click Export PDF.',
+    ),
+    FieldReference(
+        section='Gift Workflow and Gift Status Fields',
+        field='Paper type',
+        what_it_does='Sets the PDF layout to plain US Letter paper or OnlineLabels OL996 pre-cut sheets.',
+        suggestion='Use OL996 for matching 3 x 2 inch, 10-per-sheet stock only. Print at Actual size (100%) and test alignment on scrap paper first.',
+    ),
+    FieldReference(
+        section='Gift Workflow and Gift Status Fields',
+        field='Start on label',
+        what_it_does='Leaves earlier positions blank on the first OL996 sheet. Later sheets start at label 1.',
+        suggestion='Choose the first unused label, counting left to right and then down. Choose 5 if the top two rows are used. Do not use a partial sheet with gaps after your starting label.',
     ),
     FieldReference(
         section='Gift Workflow and Gift Status Fields',
