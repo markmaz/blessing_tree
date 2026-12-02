@@ -91,6 +91,10 @@ Top-level structure:
   templates, required QR code, 3x2 default tags, optional 2x2 tags, image/text
   placement, merge fields, batch printing, requested tag counts, blank/manual
   tags, cut lines, and PDF output.
+- Gift Operations and Gift Status share a print queue with optional
+  OnlineLabels OL996 stock for 3 x 2 tags. Starting label only offsets the first
+  PDF sheet; print jobs and stored tag IDs are unchanged. Ask help and field
+  reference cover stock selection and reuse.
 - People has Intake, Directory, and Reports flows. Intake supports smoother
   add-family/add-child/add-gifts/add-next-recipient paths, organization type
   management, and families under organizations. Directory tables support

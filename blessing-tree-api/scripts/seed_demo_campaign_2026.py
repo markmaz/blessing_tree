@@ -6,7 +6,6 @@ import os
 import random
 import uuid
 from datetime import date, datetime, timedelta
-from decimal import Decimal
 
 from sqlalchemy import or_, text
 from sqlalchemy.orm import Session
@@ -28,7 +27,6 @@ from app.models.models import (
     CampaignEvent,
     CampaignFlyer,
     CampaignGiftPolicy,
-    CampaignGiftTagTemplate,
     CampaignMember,
     CampaignMemberAccessRole,
     CampaignMilestone,
@@ -1249,29 +1247,7 @@ def seed_gift_policy_and_design(db: Session, campaign: Campaign, manager_user_id
             reservation_hold_minutes=1440,
         )
     )
-    db.add(
-        CampaignGiftTagTemplate(
-            id=demo_uuid("gift-tag-template"),
-            campaign_id=campaign.id,
-            template_key="demo_default",
-            name="Giving and Love Demo Tag",
-            tag_width_in=Decimal("3.00"),
-            tag_height_in=Decimal("2.00"),
-            orientation="LANDSCAPE",
-            layout_json={
-                "version": 1,
-                "elements": [
-                    {"type": "text", "text": "{{recipient.id}}", "x": 0.15, "y": 0.15, "size": 16},
-                    {"type": "text", "text": "{{gift.description}}", "x": 0.15, "y": 0.55, "size": 10},
-                    {"type": "qr", "x": 2.15, "y": 0.25, "size": 0.65},
-                ],
-            },
-            gift_tag_message="Giving and Love",
-            include_cut_lines_default=True,
-            is_active=True,
-            created_by_user_id=manager_user_id,
-        )
-    )
+    # Gift Tag Builder creates the same valid default on first use for demo and live campaigns.
     db.add(
         CampaignFlyer(
             id=demo_uuid("sponsor-flyer"),

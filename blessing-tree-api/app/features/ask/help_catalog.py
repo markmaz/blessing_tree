@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from app.features.ask.knowledge_base import GIFT_TAG_PRINTING_PHRASES, GIFT_TAG_PRINTING_STEPS, GIFT_TAG_PRINTING_SUMMARY
 from app.features.ask.schemas import AskAction, HelpTopic
 
 
@@ -511,14 +512,15 @@ HELP_TOPICS: tuple[HelpTopic, ...] = (
     ),
     HelpTopic(
         key="print_gift_tag",
-        title="Print a gift tag",
-        phrases=("print tag", "gift tag", "print gift tag", "qr code", "scan tag", "print gift tags", "batch print tags"),
-        answer="Open Gift Status, select the gift row, then choose Print Gift Tag.",
+        title="Print gift tags and reuse label sheets",
+        phrases=(*GIFT_TAG_PRINTING_PHRASES, "print tag", "batch print tags"),
+        answer=GIFT_TAG_PRINTING_SUMMARY,
+        steps=GIFT_TAG_PRINTING_STEPS,
         actions=(
             AskAction(
-                label="Open Gift Status",
-                route_name="campaign_gifts_reports",
-                required_capability="campaign.reports.view",
+                label="Open Gift Operations",
+                route_name="campaign_gifts_operations",
+                required_capability="campaign.gifts.check_in",
             ),
         ),
     ),

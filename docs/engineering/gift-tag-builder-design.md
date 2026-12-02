@@ -681,4 +681,4 @@ Manual QA:
 7. No staff PIN for scan actions in the first release.
 8. Scan links should expire or become inaccessible when the campaign ends.
 9. No default tag imagery; users can add images themselves.
-10. Vendor label stock support is not needed for the first release.
+10. Plain paper remains the default; the print queue also supports OnlineLabels OL996 for 3 x 2 inch designs. The layout uses the vendor's published Letter sheet dimensions: 1.1875 inch left margin, 0.25 inch top margin, 3.125 inch horizontal pitch, and 2.125 inch vertical pitch (2 columns by 5 rows). The starting label is a client-side PDF setting that skips a contiguous prefix on the first sheet only. It does not create extra print items or change stored tags. Label stock suppresses cut lines and the PDF's default background fill.
