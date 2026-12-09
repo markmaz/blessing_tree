@@ -319,6 +319,7 @@ def serialize_gift_workflow_report(report: dict[str, Any]) -> dict[str, Any]:
             "recipient_coverage_required_count": policy.recipient_coverage_required_count,
         },
         "statuses": report["statuses"],
+        "program_abbreviations": report["program_abbreviations"],
         "counts": report["counts"],
         "recipients": [serialize_gift_workflow_recipient(row) for row in report["recipients"]],
     }
@@ -341,7 +342,8 @@ def serialize_gift_workflow_recipient(row: dict[str, Any]) -> dict[str, Any]:
             "id": str(group.id),
             "name": group.group_name,
             "type": group.group_type,
-            "program_abbreviation": group.program_abbreviation,
+            "program_abbreviation": row["group_program_abbreviation"],
+            "program_group_id": group.program_group_id,
         } if group is not None else None,
         "wishlist": {
             "id": str(wishlist.id),

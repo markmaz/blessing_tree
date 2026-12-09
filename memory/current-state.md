@@ -105,9 +105,8 @@ Top-level structure:
   workflows. Sponsor drawers prioritize interaction/last-contact context and
   support sending campaign communication templates to the sponsor.
 - Gifts has Gift Search, Gift Status visual report, Gift Operations, Gift Pool,
-  scan actions, and tag printing. Gift Status supports program-abbreviation
-  quick filters and visible-tab polling so QR scan updates appear without
-  manual refresh.
+  scan actions, and tag printing. Gift Status uses People Directory programs and
+  group IDs to organize recipients, with visible-tab polling for QR scan updates.
 - Reports and Admin Activity Log have PDF and true Excel (`.xlsx`) exports.
 - Admin includes User Management, Activity Log, Ask Review, Campaign
   Operations, Organization Types, LLM Configuration, Health Check, and App

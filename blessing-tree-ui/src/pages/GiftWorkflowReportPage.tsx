@@ -33,6 +33,7 @@ import {
   canWrapGifts,
 } from '@/features/campaigns/model/campaignPermissions';
 import { GiftTagPrintQueue } from '@/features/gifts/ui/GiftTagPrintQueue';
+import { giftReportGroupLabel, groupGiftReportRecipients } from '@/features/gifts/model/giftReportGrouping';
 import { ReportExportActions } from '@/features/reports/ui/ReportExportActions';
 import { DrawerActions } from '@/shared/ui/DrawerActions';
 import { DrawerSection } from '@/shared/ui/DrawerSection';
@@ -211,6 +212,8 @@ export function GiftWorkflowReportPage() {
             recipient.displayLabel,
             recipient.programRecipientId,
             recipient.group?.name,
+            recipient.group?.programGroupId,
+            recipient.group?.programAbbreviation,
             gift.description,
             gift.category,
             gift.labelCode,
@@ -223,20 +226,17 @@ export function GiftWorkflowReportPage() {
   }, [programFilter, query, report, statusFilter]);
 
   const programFilterOptions = useMemo(() => {
-    return Array.from(
-      new Set(
-        (report?.recipients ?? [])
-          .map((recipient) => recipient.group?.programAbbreviation?.trim())
-          .filter((value): value is string => !!value)
-      )
-    ).sort((left, right) => left.localeCompare(right, undefined, { numeric: true, sensitivity: 'base' }));
+    return [...(report?.programAbbreviations ?? [])]
+      .sort((left, right) => left.localeCompare(right, undefined, { numeric: true, sensitivity: 'base' }));
   }, [report]);
+  const groups = useMemo(() => groupGiftReportRecipients(recipients), [recipients]);
 
   const giftReportExport = useMemo(() => {
-    const flatGiftRows = recipients.flatMap((recipient) =>
+    const orderedRecipients = groups.flatMap((group) => group.recipients);
+    const flatGiftRows = orderedRecipients.flatMap((recipient) =>
       recipient.gifts.map((gift) => ({
         recipient: recipient.displayLabel,
-        group: recipient.group?.name ?? '',
+        group: giftReportGroupLabel(recipient.group),
         age: recipient.age ?? '',
         gender: recipient.gender ?? '',
         gift: gift.description,
@@ -281,9 +281,9 @@ export function GiftWorkflowReportPage() {
             { key: 'needed', label: 'Still Needed' },
             { key: 'covered', label: 'Covered' },
           ],
-          rows: recipients.map((recipient) => ({
+          rows: orderedRecipients.map((recipient) => ({
             recipient: recipient.displayLabel,
-            group: recipient.group?.name ?? '',
+            group: giftReportGroupLabel(recipient.group),
             age: recipient.age ?? '',
             gender: recipient.gender ?? '',
             wishlistStatus: recipient.wishlist?.status ?? '',
@@ -310,7 +310,7 @@ export function GiftWorkflowReportPage() {
         },
       ],
     };
-  }, [recipients, report]);
+  }, [groups, report]);
 
   if (!campaignId) {
     return null;
@@ -530,7 +530,7 @@ export function GiftWorkflowReportPage() {
             className="form-control"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search recipient, group, sponsor, gift, or label"
+            placeholder="Search recipient, group ID, sponsor, gift, or label"
           />
           <label className="visually-hidden" htmlFor="gift-report-status">Filter by status</label>
           <select
@@ -564,15 +564,20 @@ export function GiftWorkflowReportPage() {
       ) : recipients.length === 0 ? (
         <div className="gift-workflow-report__empty">No recipient gifts match the current filters.</div>
       ) : (
-        <section className="gift-workflow-report__recipient-list">
-          {recipients.map((recipient) => (
-            <RecipientWorkflowCard
-              key={recipient.id}
-              recipient={recipient}
-              onOpenGift={(gift) => openGiftDrawer(gift, recipient)}
-            />
+        <div className="gift-workflow-report__groups">
+          {groups.map(({ id, group, recipients: members }) => (
+            <section key={id} className="gift-workflow-report__recipient-list" aria-labelledby={`gift-status-group-${id}`}>
+              <h2 id={`gift-status-group-${id}`} className="h5 mb-0">{giftReportGroupLabel(group)}</h2>
+              {members.map((recipient) => (
+                <RecipientWorkflowCard
+                  key={recipient.id}
+                  recipient={recipient}
+                  onOpenGift={(gift) => openGiftDrawer(gift, recipient)}
+                />
+              ))}
+            </section>
           ))}
-        </section>
+        </div>
       )}
 
       <CampaignStudioDrawer
@@ -587,7 +592,7 @@ export function GiftWorkflowReportPage() {
             <DrawerSection>
               <div className="row g-3">
                 <DrawerDetail label="Recipient" value={selectedGift.recipient.displayLabel} />
-                <DrawerDetail label="Group" value={selectedGift.recipient.group?.name ?? 'No group'} />
+                <DrawerDetail label="Group" value={giftReportGroupLabel(selectedGift.recipient.group)} />
                 <DrawerDetail label="Label" value={selectedGift.gift.labelCode} />
                 <DrawerDetail label="Sponsor" value={selectedGift.gift.sponsor?.displayName ?? 'No sponsor'} />
                 <DrawerDetail label="Status" value={statusLabel(selectedGift.gift.status)} />
@@ -702,9 +707,9 @@ function RecipientWorkflowCard({
     <article className="gift-recipient-workflow">
       <header className="gift-recipient-workflow__header">
         <div>
-          <h2 className="gift-recipient-workflow__name">{recipient.displayLabel}</h2>
+          <h3 className="gift-recipient-workflow__name">{recipient.displayLabel}</h3>
           <div className="gift-recipient-workflow__meta">
-            {recipient.group?.name ?? 'No group'} · {recipient.programRecipientId ?? recipient.recipientKind}
+            {recipient.programRecipientId ?? recipient.recipientKind}
             {recipient.age !== null ? ` · Age ${recipient.age}` : ''}
             {recipient.gender ? ` · ${recipient.gender}` : ''}
           </div>

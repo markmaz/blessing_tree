@@ -1061,6 +1061,19 @@ def test_gift_workflow_report_groups_recipients_and_gift_statuses(app, monkeypat
     campaign = seed_campaign(session, name="Gift Report Campaign")
     assign_role(session, manager, campaign, "CAMPAIGN_MANAGER")
     _seed_gifts(session, campaign.id)
+    family = session.query(RecipientGroup).filter_by(campaign_id=campaign.id).one()
+    parent = RecipientGroup(
+        id=uuid.uuid4(), campaign_id=campaign.id, group_type="ORGANIZATION",
+        group_name="Blessing Tree", program_abbreviation="BT", status=RECIPIENT_GROUP_STATUS_ACTIVE,
+    )
+    empty_program = RecipientGroup(
+        id=uuid.uuid4(), campaign_id=campaign.id, group_type="ORGANIZATION",
+        group_name="Oakmont", program_abbreviation="OAK", status=RECIPIENT_GROUP_STATUS_ACTIVE,
+    )
+    session.add_all([parent, empty_program])
+    session.flush()
+    family.parent_organization_group_id = parent.id
+    family.program_group_id = "BT-010"
     session.commit()
 
     client = app.test_client()
@@ -1082,6 +1095,20 @@ def test_gift_workflow_report_groups_recipients_and_gift_statuses(app, monkeypat
     recipient = payload["recipients"][0]
     assert recipient["display_label"] == "Ava Johnson"
     assert recipient["group"]["name"] == "Johnson Family"
+    directory = client.get(
+        f"/api/v1/campaigns/{campaign.id}/people-workspace",
+        headers=auth_header(str(manager.id), "ADMIN"),
+    )
+    assert directory.status_code == 200
+    directory_groups = directory.get_json()["groups"]
+    assert payload["program_abbreviations"] == sorted({
+        group["program_abbreviation"] for group in directory_groups if group["program_abbreviation"]
+    }) == ["BT", "OAK"]
+    directory_family = next(group for group in directory_groups if group["id"] == str(family.id))
+    assert recipient["group"]["id"] == directory_family["id"]
+    assert recipient["group"]["program_group_id"] == directory_family["program_group_id"] == "BT-010"
+    assert recipient["group"]["program_abbreviation"] == "BT"
+    assert recipient["program_recipient_id"] == "CH-001"
     assert recipient["coverage"] == {
         "rule": "ALL_GIFTS_SPONSORED",
         "required_count": 3,
