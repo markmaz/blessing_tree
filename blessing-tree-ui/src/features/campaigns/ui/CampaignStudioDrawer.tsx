@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import type { ReactNode } from 'react';
+import './campaignStudioTeam.css';
 
 interface CampaignStudioDrawerProps {
   isOpen: boolean;
