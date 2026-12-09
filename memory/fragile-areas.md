@@ -164,3 +164,9 @@ Health can still run a full index rebuild.
 
 When user-facing screens change, regenerate screenshots and both guide formats.
 The public PDF must be copied into the UI public folder.
+
+## Gift Status Drawer Styling
+
+Gift Status is lazy-loaded. Keep the drawer stylesheet imported by
+`CampaignStudioDrawer` so direct navigation does not depend on another
+campaign page having loaded its styles first.
