@@ -478,6 +478,8 @@ KNOWLEDGE_ARTICLES: tuple[KnowledgeArticle, ...] = (
         content=(
             "Gift Status is the visual report for the gift workflow. It lists recipients, wishlist gifts, and each workflow "
             "status so staff can see what is sponsored, received, wrapped, ready, picked up, and distributed at a glance. "
+            "Program filters match the People Directory. Household and organization sections show the program and "
+            "group ID when assigned. Search for a group ID to find gifts for that group. "
             "The page polls while visible so scan updates appear without manual refresh."
         ),
         phrases=("gift status", "visual gift report", "gift report", "status progression", "real time gift status"),

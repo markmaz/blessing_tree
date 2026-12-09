@@ -38,10 +38,16 @@ class GiftReportService:
     def get_workflow_report(self, db: Session, *, campaign_id: uuid.UUID) -> dict[str, Any]:
         campaign = self.campaigns.get_campaign(db, str(campaign_id))
         policy = self.gift_policy.get_policy(db, campaign_id)
+        groups = {
+            group.id: group
+            for group in db.query(RecipientGroup).filter(RecipientGroup.campaign_id == campaign_id).all()
+        }
+        abbreviations = {
+            group.id: (group.program_abbreviation or "").strip() for group in groups.values()
+        }
         recipients = (
             db.query(Recipient)
             .options(
-                joinedload(Recipient.recipient_group),
                 joinedload(Recipient.wishlist)
                 .joinedload(Wishlist.items)
                 .joinedload(WishlistItem.sponsorship_item)
@@ -54,17 +60,27 @@ class GiftReportService:
             .order_by(RecipientGroup.group_name.asc(), Recipient.display_label.asc())
             .all()
         )
-        rows = [_recipient_row(recipient, policy) for recipient in recipients]
+        rows = []
+        for recipient in recipients:
+            group = groups.get(recipient.recipient_group_id)
+            program = (
+                abbreviations[group.id] or abbreviations.get(group.parent_organization_group_id)
+                if group is not None else None
+            )
+            rows.append(_recipient_row(recipient, policy, group, program or None))
         return {
             "campaign": campaign,
             "gift_policy": policy,
             "statuses": list(GIFT_WORKFLOW_STATUSES),
+            "program_abbreviations": sorted(set(abbreviations.values()) - {""}),
             "recipients": rows,
             "counts": _counts(rows),
         }
 
 
-def _recipient_row(recipient: Recipient, policy: CampaignGiftPolicy) -> dict[str, Any]:
+def _recipient_row(
+    recipient: Recipient, policy: CampaignGiftPolicy, group: RecipientGroup | None, program: str | None
+) -> dict[str, Any]:
     wishlist = recipient.wishlist
     gifts = sorted(
         list(wishlist.items or []) if wishlist is not None else [],
@@ -72,7 +88,8 @@ def _recipient_row(recipient: Recipient, policy: CampaignGiftPolicy) -> dict[str
     )
     return {
         "recipient": recipient,
-        "group": recipient.recipient_group,
+        "group": group,
+        "group_program_abbreviation": program,
         "wishlist": wishlist,
         "gifts": gifts,
         "counts": _gift_counts(gifts),

@@ -17,6 +17,7 @@ interface GiftWorkflowReportResponse {
     recipient_coverage_required_count: number;
   };
   statuses: GiftWorkflowStatus[];
+  program_abbreviations?: string[];
   counts: Record<string, number>;
   recipients: GiftWorkflowReportRecipientResponse[];
 }
@@ -34,6 +35,7 @@ interface GiftWorkflowReportRecipientResponse {
     id: string;
     name: string;
     type: string;
+    program_group_id?: string | null;
     program_abbreviation: string | null;
   } | null;
   wishlist: {
@@ -83,6 +85,9 @@ export async function getGiftWorkflowReport(campaignId: string): Promise<GiftWor
       recipientCoverageRequiredCount: response.gift_policy.recipient_coverage_required_count,
     },
     statuses: response.statuses,
+    programAbbreviations: response.program_abbreviations ?? Array.from(new Set(
+      response.recipients.flatMap(({ group }) => group?.program_abbreviation?.trim() || [])
+    )),
     counts: response.counts,
     recipients: response.recipients.map(mapRecipient),
   };
@@ -103,7 +108,8 @@ function mapRecipient(recipient: GiftWorkflowReportRecipientResponse): GiftWorkf
           id: recipient.group.id,
           name: recipient.group.name,
           type: recipient.group.type,
-          programAbbreviation: recipient.group.program_abbreviation,
+          programGroupId: recipient.group.program_group_id ?? null,
+          programAbbreviation: recipient.group.program_abbreviation?.trim() || null,
         }
       : null,
     wishlist: recipient.wishlist,

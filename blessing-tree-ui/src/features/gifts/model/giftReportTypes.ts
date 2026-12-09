@@ -22,6 +22,7 @@ export interface GiftWorkflowReport {
     recipientCoverageRequiredCount: number;
   };
   statuses: GiftWorkflowStatus[];
+  programAbbreviations: string[];
   counts: Record<string, number>;
   recipients: GiftWorkflowReportRecipient[];
 }
@@ -39,6 +40,7 @@ export interface GiftWorkflowReportRecipient {
     id: string;
     name: string;
     type: string;
+    programGroupId: string | null;
     programAbbreviation: string | null;
   } | null;
   wishlist: {
