@@ -157,3 +157,5 @@ Template editors can select **Draft with AI**, describe the message, and choose 
 Sponsor Directory expanded gift tables and exports include recipient Details (age, then gender). Missing values are omitted; months retain their unit.
 
 Gift Search availability buttons request matching gifts from the server before its result limit, rather than filtering only a previously fetched subset. Results still respect the search query and server cap.
+
+Gift Status sponsor names link directly to the campaign Sponsor Directory with that sponsor record open. Links require sponsor-view access. Closing the linked record clears its URL selection; missing or cross-campaign IDs show a notice. Gift name and workflow controls open gift details separately.

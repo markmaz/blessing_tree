@@ -1,8 +1,11 @@
+import { useSearchParams } from 'react-router-dom';
 import { useSponsorWorkspaceContext } from '@/features/campaigns/model/sponsorWorkspaceContext';
 import { CampaignSponsorsWorkspace } from '@/features/campaigns/ui/CampaignSponsorsWorkspace';
 import { WorkspacePageHeader } from '@/shared/ui/WorkspacePageHeader';
 
 export function SponsorsDirectoryPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const linkedSponsorId = searchParams.get('sponsor');
   const {
     campaignName,
     access,
@@ -38,7 +41,16 @@ export function SponsorsDirectoryPage() {
         description="Search and maintain sponsors, campaign participation, sponsored gifts, and communication history for this campaign."
       />
 
+      {linkedSponsorId && workspace && !isLoading && !workspace.sponsors.some(sponsor => sponsor.id === linkedSponsorId) && (
+        <div className="alert alert-warning" role="alert">The linked sponsor record was not found in this campaign.</div>
+      )}
       <CampaignSponsorsWorkspace
+        linkedSponsorId={linkedSponsorId}
+        onDismissLinkedSponsor={() => setSearchParams(current => {
+          const next = new URLSearchParams(current);
+          next.delete('sponsor');
+          return next;
+        }, { replace: true })}
         campaignName={campaignName}
         access={access}
         workspace={workspace}

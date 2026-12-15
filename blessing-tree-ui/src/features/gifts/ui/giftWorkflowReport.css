@@ -130,18 +130,11 @@
   background: transparent;
   color: inherit;
   text-align: left;
-  cursor: pointer;
   transition: background 140ms ease;
 }
 
-.gift-workflow-gift-row:hover,
-.gift-workflow-gift-row:focus-visible {
+.gift-workflow-gift-row:hover {
   background: rgba(247, 241, 231, 0.72);
-}
-
-.gift-workflow-gift-row:focus-visible {
-  outline: 2px solid rgba(137, 98, 68, 0.42);
-  outline-offset: -2px;
 }
 
 .gift-workflow-gift-row:last-child {
@@ -243,4 +236,26 @@
   .gift-recipient-workflow__summary {
     justify-content: flex-start;
   }
+}
+
+.gift-workflow-gift-row__open {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.gift-workflow-gift-row__open:focus-visible {
+  outline: 2px solid var(--blessing-primary, #332046);
+  outline-offset: 3px;
+}
+.gift-workflow-gift-row__open.gift-workflow-gift-row__name {
+  color: var(--blessing-text);
+  font-weight: 700;
+}
+.gift-workflow-gift-row__meta a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }

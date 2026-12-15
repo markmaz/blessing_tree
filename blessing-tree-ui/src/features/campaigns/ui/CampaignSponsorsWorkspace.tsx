@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import '@/features/campaigns/ui/campaignStudioTeam.css';
 import '@/features/campaigns/ui/campaignPeople.css';
 import '@/features/campaigns/ui/campaignSponsors.css';
@@ -86,6 +86,8 @@ interface CampaignSponsorsWorkspaceProps {
   onVerifyPendingRegistration: (registrationId: string) => Promise<boolean>;
   onClearError: () => void;
   showCreateActions?: boolean;
+  linkedSponsorId?: string | null;
+  onDismissLinkedSponsor?: () => void;
 }
 
 export function CampaignSponsorsWorkspace({
@@ -115,12 +117,15 @@ export function CampaignSponsorsWorkspace({
   onVerifyPendingRegistration,
   onClearError,
   showCreateActions = true,
+  linkedSponsorId = null,
+  onDismissLinkedSponsor,
 }: CampaignSponsorsWorkspaceProps) {
   const canEditSponsors = canManageSponsors(access);
   const canCommitCampaignGifts = canCommitGifts(access);
   const canSendCommunications = canSendCampaignCommunications(access);
   const [search, setSearch] = useState('');
-  const [selectedSponsorId, setSelectedSponsorId] = useState<string | null>(null);
+  const [selectedSponsorId, setSelectedSponsorId] = useState<string | null>(linkedSponsorId);
+  useEffect(() => { setSelectedSponsorId(linkedSponsorId); }, [linkedSponsorId]);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [pendingDeleteSponsorId, setPendingDeleteSponsorId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -398,6 +403,7 @@ export function CampaignSponsorsWorkspace({
         onClose={() => {
           setIsCreateOpen(false);
           setSelectedSponsorId(null);
+          onDismissLinkedSponsor?.();
         }}
         onSaved={(sponsor) => {
           setIsCreateOpen(false);
