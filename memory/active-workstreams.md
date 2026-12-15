@@ -423,3 +423,9 @@ Merged feature branches cleaned locally and remotely. Branch `codex/sponsor-reci
 ### Gift Search availability before result limit
 
 Live mismatch reproduced: Available showed 1 of the first 100 fetched gifts while Gift Status counted 21 campaign-wide needs. Branch `codex/gift-search-availability-before-limit` sends availability to the API and applies available/unavailable filtering before the server result limit. Existing sponsor available_only behavior remains supported. UI 0.0.135/API 0.1.78. Local fix pending merge/deployment.
+
+### Gift Status sponsor contact links (2026-12-15)
+
+Branch `codex/gift-status-sponsor-links`: sponsor names on Gift Status link to `/campaigns/:campaignId/sponsors/directory?sponsor=:sponsorId` and open the existing sponsor drawer for contact details and communication history. Sponsor-view permission gates links; missing IDs receive a notice. Gift detail controls remain separate keyboard-accessible buttons. UI 0.0.139/API 0.1.81. Local implementation pending merge/deployment.
+
+Sponsor-link verification: full frontend suite passed (196 tests), then all six focused navigation/access/loading/unsponsored tests passed after adding the final case. Production build passed; lint has no errors and the existing GiftPoolPage warning. Review checked campaign scope, close behavior, keyboard controls, and unchanged responsive grid breakpoints.

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import {
   buildCampaignGiftsOperationsPath,
   buildCampaignGiftsSearchPath,
+  buildCampaignSponsorsDirectoryPath,
 } from '@/app/routes';
 import { getCampaignSponsorWorkspace } from '@/features/campaigns/api/campaignSponsorWorkspaceApi';
 import type { CampaignSponsor } from '@/features/campaigns/model/campaignSponsorWorkspaceTypes';
@@ -30,6 +31,7 @@ import {
   canCommitGifts,
   canDistributeGifts,
   canUseGiftSearch,
+  canViewSponsors,
   canWrapGifts,
 } from '@/features/campaigns/model/campaignPermissions';
 import { GiftTagPrintQueue } from '@/features/gifts/ui/GiftTagPrintQueue';
@@ -572,6 +574,7 @@ export function GiftWorkflowReportPage() {
                 <RecipientWorkflowCard
                   key={recipient.id}
                   recipient={recipient}
+                  sponsorDirectoryPath={campaignId && canViewSponsors(campaign?.userAccess) ? buildCampaignSponsorsDirectoryPath(campaignId) : null}
                   onOpenGift={(gift) => openGiftDrawer(gift, recipient)}
                 />
               ))}
@@ -699,7 +702,9 @@ export function GiftWorkflowReportPage() {
 function RecipientWorkflowCard({
   recipient,
   onOpenGift,
+  sponsorDirectoryPath,
 }: {
+  sponsorDirectoryPath: string | null;
   recipient: GiftWorkflowReportRecipient;
   onOpenGift: (gift: GiftWorkflowReportGift) => void;
 }) {
@@ -732,7 +737,7 @@ function RecipientWorkflowCard({
           <div className="gift-workflow-report__empty">No gifts are on this recipient wishlist.</div>
         ) : (
           recipient.gifts.map((gift) => (
-            <GiftWorkflowRow key={gift.id} gift={gift} onOpen={() => onOpenGift(gift)} />
+            <GiftWorkflowRow key={gift.id} gift={gift} sponsorDirectoryPath={sponsorDirectoryPath} onOpen={() => onOpenGift(gift)} />
           ))
         )}
       </div>
@@ -740,27 +745,34 @@ function RecipientWorkflowCard({
   );
 }
 
-function GiftWorkflowRow({ gift, onOpen }: { gift: GiftWorkflowReportGift; onOpen: () => void }) {
+function GiftWorkflowRow({ gift, onOpen, sponsorDirectoryPath }: { gift: GiftWorkflowReportGift; onOpen: () => void; sponsorDirectoryPath: string | null }) {
   return (
-    <button type="button" className="gift-workflow-gift-row" onClick={onOpen}>
+    <div className="gift-workflow-gift-row">
       <div className="gift-workflow-gift-row__title">
-        <span className="gift-workflow-gift-row__name">{gift.description}</span>
+        <button type="button" className="gift-workflow-gift-row__open gift-workflow-gift-row__name" onClick={onOpen}>
+          <i className="bi bi-box-seam me-1" aria-hidden="true" />{gift.description}
+        </button>
         <span className="gift-workflow-gift-row__meta">
           {gift.category ?? gift.itemType}{gift.size ? ` · ${gift.size}` : ''} · {gift.labelCode}
         </span>
         <span className="gift-workflow-gift-row__meta">
-          {gift.sponsor ? `Sponsor: ${gift.sponsor.displayName}` : 'No sponsor'} · Qty {gift.quantityFulfilled}/{gift.quantityRequested}
+          {gift.sponsor ? <>Sponsor: {sponsorDirectoryPath ? (
+            <Link to={`${sponsorDirectoryPath}?sponsor=${encodeURIComponent(gift.sponsor.id)}`}
+              aria-label={`Open sponsor ${gift.sponsor.displayName} in directory`}>
+              {gift.sponsor.displayName}
+            </Link>
+          ) : gift.sponsor.displayName}</> : 'No sponsor'} · Qty {gift.quantityFulfilled}/{gift.quantityRequested}
         </span>
       </div>
-      <div className="gift-workflow-gift-row__progress" aria-label={`${gift.description} workflow status`}>
+      <button type="button" className="gift-workflow-gift-row__open gift-workflow-gift-row__progress" onClick={onOpen} aria-label={`${gift.description} workflow status`}>
         {DISPLAY_STEPS.map((step) => (
           <WorkflowStep key={step} gift={gift} step={step} />
         ))}
         {gift.status === 'EXCEPTION' || gift.status === 'CANCELLED' ? (
           <WorkflowStep gift={gift} step={gift.status} />
         ) : null}
-      </div>
-    </button>
+      </button>
+    </div>
   );
 }
 
